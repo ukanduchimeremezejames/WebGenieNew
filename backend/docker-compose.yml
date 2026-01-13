@@ -1,0 +1,46 @@
+version: "3.9"
+
+services:
+
+  backend:
+    build: ./backend
+    container_name: grn-backend
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+    volumes:
+      - ./data:/data
+    environment:
+      - DATABASE_URL=postgresql://postgres:postgres@db:5432/grnbench
+
+  db:
+    image: postgres:14
+    container_name: grn-db
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: grnbench
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  pgadmin:
+    image: dpage/pgadmin4
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@admin.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+    ports:
+      - "8080:80"
+    depends_on:
+      - db
+
+  beeline-runner:
+    image: grnbeeline/beeline-core:latest
+    container_name: beeline-core
+    command: ["sleep", "infinity"]
+
+volumes:
+  pgdata:
